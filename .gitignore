@@ -1,4 +1,3 @@
 *.csv
 old.parquet
 *.html
-.last_sync

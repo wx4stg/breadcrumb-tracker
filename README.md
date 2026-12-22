@@ -59,14 +59,13 @@ Make the following edits:
 Outputs a csv file for the current data (speed/RAM requirements). On each startup, all csv data is compressed into a parquet file to save on microSD card. Data is retained for 30 days.
 
 
-**Syncing to a Mac over Tailscale (optional):**
+**Syncing to another computer over SSH (optional):**
 
-`sync_to_mac.py` runs on the Pi with the system `python3` (standard library only, Python 3.11+). Each run checks once and exits; a systemd timer starts it again 15 seconds after each run finishes. If `old.parquet` has changed since the last copy and the Mac answers a ping at its Tailscale address, the script sends the file to the Mac with `scp`, named after the time of the transfer (e.g. `20261220_131743.parquet`, UTC). Settings are at the top of the file.
+`gps_logger.py` can also send your data to an SCP target. Every `SYNC_TIMER` seconds (60 by default) it pings the target's address. If the target answers, it compresses all CSV files into `old.parquet`, sends it with `scp`, named after the time of the transfer (e.g. `20261220_131743.parquet`, UTC), and deletes it from the Pi once the copy's SHA-256 checksum matches. Each file on the target holds the data logged since the previous sync. Settings are at the top of `gps_logger.py`; leave `TARGET_HOST` empty to turn syncing off.
 
-1. On the Mac, turn on System Settings → General → Sharing → Remote Login, with "Allow full disk access for remote users" checked (needed to write into ~/Desktop).
-2. Install Tailscale on both machines and set `TARGET_HOST` to the Mac's Tailscale address.
-3. On the Pi, create a key and authorize it on the Mac: `ssh-keygen -t ed25519` then `ssh-copy-id <mac-user>@<mac-tailscale-ip>`
-4. Check that `ssh <mac-user>@<mac-tailscale-ip> true` works with no password prompt.
-5. Make sure the destination folder (`TARGET_DEST_DIR`) exists on the Mac.
-6. Install the service and its timer: `sudo cp ./breadcrumb-sync.service ./breadcrumb-sync.timer /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now breadcrumb-sync.timer`
-7. Watch it: `journalctl -u breadcrumb-sync -f`
+1. Make sure the target accepts SSH logins and has `sha256sum` or `shasum` (most systems have one of these).
+2. Set `TARGET_USER`, `TARGET_HOST` (if you installed Tailscale, use the target's Tailscale address to sync from anywhere) and `TARGET_DEST_DIR` at the top of `gps_logger.py`.
+3. On the Pi, create a key and authorize it on the target: `ssh-keygen -t ed25519` then `ssh-copy-id <target-user>@<target-host>`
+4. Check that `ssh <target-user>@<target-host> true` works with no password prompt.
+5. Make sure the destination folder (`TARGET_DEST_DIR`) exists on the target.
+6. Restart the logger: `sudo systemctl restart breadcrumb`
