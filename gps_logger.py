@@ -1,3 +1,7 @@
+#!/usr/bin/env python3
+# Log GPS data to CSV files and compress previously logged data into parquet
+# Created 25 May 2025 by Sam Gardner <sam@wx4stg.com>
+
 import gpsd
 import pandas as pd
 
@@ -5,6 +9,7 @@ from os import path, remove
 from datetime import datetime as dt, UTC, timedelta
 from time import sleep, time
 from glob import glob
+
 
 def write_header():
     filename = dt.now(UTC).strftime('%Y%m%d_%H%M%S.csv')

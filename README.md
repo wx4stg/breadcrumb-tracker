@@ -51,9 +51,22 @@ Make the following edits:
 12. Reboot: `sudo shutdown -r now`
 13. Wait for a GPS fix: `cgps` (your lat/lon/alt/time will show up)
 14. Make sure chrony has picked up GPS for time: `chronyc sources` (you should see a line `#* NMEA`)
-15. Import the environment `cd breadcrumbs-tracker/ && micromamba create -f env.yml`
+15. Import the environment `cd breadcrumb-tracker/ && micromamba create -f env.yml`
 16. Import the systemd service `sudo cp ./breadcrumb.service /etc/systemd/system/`
 17. Enable logging `sudo systemctl enable --now breadcrumb`
 18. Make sure a csv file is created in the "breadcrumb-tracker" directory after 5 seconds.
 
 Outputs a csv file for the current data (speed/RAM requirements). On each startup, all csv data is compressed into a parquet file to save on microSD card. Data is retained for 30 days.
+
+
+**Syncing to a Mac over Tailscale (optional):**
+
+`sync_to_mac.py` runs on the Pi with the system `python3` (standard library only, Python 3.11+). Each run checks once and exits; a systemd timer starts it again 15 seconds after each run finishes. If `old.parquet` has changed since the last copy and the Mac answers a ping at its Tailscale address, the script sends the file to the Mac with `scp`, named after the time of the transfer (e.g. `20261220_131743.parquet`, UTC). Settings are at the top of the file.
+
+1. On the Mac, turn on System Settings → General → Sharing → Remote Login, with "Allow full disk access for remote users" checked (needed to write into ~/Desktop).
+2. Install Tailscale on both machines and set `TARGET_HOST` to the Mac's Tailscale address.
+3. On the Pi, create a key and authorize it on the Mac: `ssh-keygen -t ed25519` then `ssh-copy-id <mac-user>@<mac-tailscale-ip>`
+4. Check that `ssh <mac-user>@<mac-tailscale-ip> true` works with no password prompt.
+5. Make sure the destination folder (`TARGET_DEST_DIR`) exists on the Mac.
+6. Install the service and its timer: `sudo cp ./breadcrumb-sync.service ./breadcrumb-sync.timer /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now breadcrumb-sync.timer`
+7. Watch it: `journalctl -u breadcrumb-sync -f`
