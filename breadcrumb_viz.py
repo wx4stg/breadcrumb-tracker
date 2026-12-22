@@ -24,7 +24,7 @@ def plot_data(data_to_plot, color_by='time'):
     points.get_radius = 5
     points.radius_units = 'pixels'
     normed_data = data_to_plot[color_by].values.astype(float)
-    normed_data = (normed_data - normed_data.min()) / (normed_data.max() - normed_data.min())
+    normed_data = (normed_data - normed_data.min()) / ((normed_data.max() - normed_data.min()) or 1)
     points.get_fill_color = apply_continuous_cmap(normed_data, cmap=sns.cm.mako)
 
     this_map = Map(layers=[points], basemap=MaplibreBasemap(mode='interleaved', style=CartoStyle.Voyager))
