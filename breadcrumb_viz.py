@@ -40,7 +40,7 @@ if __name__ == '__main__':
     trip_starts = np.insert(trip_ends + 1, 0, 0)
     trip_ends = np.append(trip_ends, len(data) - 1)
     for i, (start, end) in enumerate(zip(trip_starts, trip_ends)):
-        trip_data = data.iloc[start:end]
+        trip_data = data.iloc[start:end + 1]
         if len(trip_data) == 0:
             continue
         m = plot_data(trip_data, 'altitude')
