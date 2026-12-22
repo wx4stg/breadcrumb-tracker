@@ -40,7 +40,10 @@ def compress_old():
     else:
         all_data = pd.DataFrame(columns=['time', 'latitude', 'longitude', 'altitude'])
     for file in current_files:
-        this_data = pd.read_csv(file, parse_dates=['time'])
+        try:
+            this_data = pd.read_csv(file, parse_dates=['time'])
+        except pd.errors.EmptyDataError:
+            continue
         all_data = pd.concat([all_data, this_data])
     all_data = all_data[all_data['time'] > now - timedelta(days=30)]
     all_data.to_parquet('old.parquet', index=False, compression='brotli')
