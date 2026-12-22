@@ -13,8 +13,7 @@ from datetime import datetime as dt, UTC, timedelta
 from time import sleep, time
 from glob import glob
 
-# Sync parameters. Leave TARGET_HOST empty to turn syncing off.
-TARGET_USER = ''
+TARGET_USER = '' # Leave blank to disable
 TARGET_HOST = ''
 TARGET_DEST_DIR = ''
 DEST_NAME_FORMAT = '%Y%m%d_%H%M%S.parquet'
@@ -116,7 +115,7 @@ if __name__ == '__main__':
             try:
                 if target_reachable():
                     compress_old()
-                    filename = None  # the current CSV was just compressed; start a new one
+                    filename = None
                     if path.exists('old.parquet'):
                         dest = copy_to_target()
                         if dest:
